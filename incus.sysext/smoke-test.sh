@@ -3,7 +3,7 @@ set -euo pipefail
 
 extension="$1"
 workdir=$(mktemp -d)
-trap 'if [[ -f "$workdir/qemu.pid" ]]; then sudo kill "$(cat "$workdir/qemu.pid")" || true; fi' EXIT
+trap 'if [[ -f "$workdir/qemu.pid" ]]; then sudo kill "$(sudo cat "$workdir/qemu.pid")" || true; fi' EXIT
 cd "$workdir"
 
 flatcar_url=https://stable.release.flatcar-linux.net/amd64-usr/4757.2.4

@@ -39,11 +39,18 @@ EOF
   CMD="PACKAGE_VERSION=$package_version
 $setup" "${scriptroot}/tools/oci-rootfs.sh" debian:trixie-slim "$PWD/debian"
 
+  cat > debian/opt/incus/bin/incus-bundled-qemu <<'EOF'
+#!/bin/sh
+export LD_LIBRARY_PATH=/opt/incus/lib/
+exec /opt/incus/bin/qemu-system-x86_64 "$@"
+EOF
+  chmod 0755 debian/opt/incus/bin/incus-bundled-qemu
+
   CHROOT='/usr /lib /lib64 /bin /sbin /opt' \
     "${scriptroot}/tools/flatwrap.sh" "$PWD/debian" incus \
     /usr/bin/incus \
     /opt/incus/lib/systemd/incusd:/usr/bin/incusd \
-    /opt/incus/bin/qemu-system-x86_64:/usr/bin/incus-bundled-qemu \
+    /opt/incus/bin/incus-bundled-qemu:/usr/bin/incus-bundled-qemu \
     /usr/lib/sysusers.d/incus-base.conf
   cp -a incus/usr/. "$sysextroot/usr/"
 }
