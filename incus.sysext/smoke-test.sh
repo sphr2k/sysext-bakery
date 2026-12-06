@@ -7,7 +7,8 @@ trap 'if [[ -f "$workdir/qemu.pid" ]]; then sudo kill "$(cat "$workdir/qemu.pid"
 cd "$workdir"
 
 flatcar_url=https://stable.release.flatcar-linux.net/amd64-usr/4757.2.4
-for image_file in flatcar_production_qemu_uefi.sh flatcar_production_qemu_uefi_image.img.bz2 +  flatcar_production_qemu_uefi_efi_code.qcow2 flatcar_production_qemu_uefi_efi_vars.qcow2; do
+for image_file in flatcar_production_qemu_uefi.sh flatcar_production_qemu_uefi_image.img.bz2 \
+  flatcar_production_qemu_uefi_efi_code.qcow2 flatcar_production_qemu_uefi_efi_vars.qcow2; do
   curl --retry 3 -fsSLo "$image_file" "$flatcar_url/$image_file"
 done
 bunzip2 flatcar_production_qemu_uefi_image.img.bz2
@@ -17,7 +18,8 @@ jq -n --arg key "$(cat flatcar-test-key.pub)" '{
   passwd: {users: [{name: "core", sshAuthorizedKeys: [$key]}]}
 }' > ignition.json
 
-sudo bash flatcar_production_qemu_uefi.sh -i ignition.json -M 3072 -- +  -display none -serial file:console.log -daemonize -pidfile qemu.pid
+sudo bash flatcar_production_qemu_uefi.sh -i ignition.json -M 3072 -- \
+  -display none -serial file:console.log -daemonize -pidfile qemu.pid
 
 ssh_args=(-i flatcar-test-key -o BatchMode=yes -o ConnectTimeout=3
   -o StrictHostKeyChecking=accept-new -o UserKnownHostsFile=known_hosts)
