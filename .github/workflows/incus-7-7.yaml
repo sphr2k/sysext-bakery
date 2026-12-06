@@ -1,0 +1,39 @@
+name: Build experimental Flatcar Incus 7.7 extension
+
+on:
+  push:
+    branches: [codex/incus-7-7]
+    paths:
+      - incus.sysext/**
+      - .github/workflows/incus-7-7.yaml
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Build and verify the extension
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends squashfs-tools
+          ./bakery.sh create incus 7.7 --os flatcar
+          sha256sum --check SHA256SUMS.incus
+          unsquashfs -cat incus.raw usr/lib/extension-release.d/extension-release.incus
+      - uses: actions/upload-artifact@v4
+        with:
+          name: flatcar-incus-7.7-x86-64
+          path: |
+            incus.raw
+            SHA256SUMS.incus
+          if-no-files-found: error
+          compression-level: 0
+      - name: Smoke test on Flatcar Stable
+        run: |
+          sudo apt-get install -y --no-install-recommends qemu-system-x86
+          bash incus.sysext/smoke-test.sh "$PWD/incus.raw"

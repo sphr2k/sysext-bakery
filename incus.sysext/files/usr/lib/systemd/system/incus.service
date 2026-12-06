@@ -1,0 +1,11 @@
+[Unit]
+Description=Incus daemon
+After=network-online.target
+
+[Service]
+ExecStart=/usr/bin/incusd --group incus-admin
+Delegate=yes
+KillMode=process
+
+[Install]
+WantedBy=multi-user.target
